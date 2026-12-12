@@ -14893,13 +14893,21 @@ function Library:CreateWindow(WindowInfo)
         local Caller = coroutine.running()
 
         task.spawn(function()
-            local SaveManagerOk, SaveManager = pcall(function()
-                return loadstring(game:HttpGet(OBSIDIAN_UI_REPO .. "addons/SaveManager.lua"))()
-            end)
+            local function LoadAddon(Path: string)
+                for _ = 1, 4 do
+                    local Success, Addon = pcall(function()
+                        return loadstring(game:HttpGet(OBSIDIAN_UI_REPO .. Path))()
+                    end)
+                    if Success and Addon then
+                        return true, Addon
+                    end
+                    task.wait(0.5)
+                end
+                return false, nil
+            end
 
-            local ThemeManagerOk, ThemeManager = pcall(function()
-                return loadstring(game:HttpGet(OBSIDIAN_UI_REPO .. "addons/ThemeManager.lua"))()
-            end)
+            local SaveManagerOk, SaveManager = LoadAddon("addons/SaveManager.lua")
+            local ThemeManagerOk, ThemeManager = LoadAddon("addons/ThemeManager.lua")
 
             local SettingsFolder = WindowInfo.Folder or "ObsidianUI"
             local UISettingsTab = Window:AddTab("UI Settings", "settings")
