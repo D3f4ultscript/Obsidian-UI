@@ -14890,6 +14890,8 @@ function Library:CreateWindow(WindowInfo)
     end
 
     if WindowInfo.DisableUISettingsTab ~= true then
+        local Caller = coroutine.running()
+
         task.spawn(function()
             local SaveManagerOk, SaveManager = pcall(function()
                 return loadstring(game:HttpGet(OBSIDIAN_UI_REPO .. "addons/SaveManager.lua"))()
@@ -15016,7 +15018,31 @@ function Library:CreateWindow(WindowInfo)
                 SaveManager:SetIgnoreIndexes(WindowInfo.ConfigIgnoreIndexes or {})
                 SaveManager:SetFolder(SettingsFolder .. "/configs")
                 SaveManager:BuildConfigSection(UISettingsTab)
-                SaveManager:LoadAutoloadConfig()
+                task.spawn(function()
+                    local function CountElements()
+                        local Count = 0
+                        for _ in Library.Options do
+                            Count += 1
+                        end
+                        for _ in Library.Toggles do
+                            Count += 1
+                        end
+                        return Count
+                    end
+
+                    local Started, LastChange, LastCount = os.clock(), os.clock(), CountElements()
+                    while coroutine.status(Caller) ~= "dead" and os.clock() - LastChange < 3 and os.clock() - Started < 30 do
+                        task.wait(0.2)
+                        local Count = CountElements()
+                        if Count ~= LastCount then
+                            LastCount, LastChange = Count, os.clock()
+                        end
+                    end
+
+                    if not Library.Unloaded then
+                        SaveManager:LoadAutoloadConfig()
+                    end
+                end)
 
                 local ConfigInfoBox = UISettingsTab:AddGroupbox({
                     Side = "Right",

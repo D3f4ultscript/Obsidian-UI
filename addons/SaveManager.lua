@@ -472,6 +472,11 @@ function SaveManager:SetFolder(Folder: string)
 
     if Success then
         pcall(MoveFiles, Folder .. "/settings", SaveManager.Folder .. "/settings")
+
+        local Parent = Folder:match("^(.*)/configs$")
+        if Parent then
+            pcall(MoveFiles, Parent .. "/settings", SaveManager.Folder .. "/settings")
+        end
     end
 end
 
