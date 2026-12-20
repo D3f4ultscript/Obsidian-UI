@@ -14785,9 +14785,9 @@ function Library:CreateWindow(WindowInfo)
         local CreditsSubTab = InfoTabbox:AddTab("Credits", "sparkles")
 
         CreditsSubTab:AddDivider("Credits")
-        CreditsSubTab:AddLabel("Founder: Croksy")
+        CreditsSubTab:AddLabel("Founder: Rifty")
         CreditsSubTab:AddLabel("Owner: Rifty")
-        CreditsSubTab:AddLabel("Lead-Developer: Croksy, Rifty")
+        CreditsSubTab:AddLabel("Developer: Rifty, Krötenkopf")
 
         CreditsSubTab:AddDivider("Links")
 
